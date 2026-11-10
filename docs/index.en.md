@@ -3,7 +3,7 @@
 Welcome to the documentation of **Toolkit Bestandeskarte (TBk)** — automatically generated forest stand maps for Switzerland, developed at BFH-HAFL.
 
 !!! info "Prototype"
-    This is an **MkDocs Material prototype** to evaluate a new platform for TBk documentation (previously: `Handbuch/TBk_Manuel_V11_*.docx`). All chapters have already been migrated from the Handbuch (text, tables, original figures) and are available in Deutsch and Français. English is so far only translated for this start page — the remaining pages fall back to German where no translation exists.
+    This is an **MkDocs Material prototype** to evaluate a new platform for TBk documentation (previously: `Handbuch/TBk_Manuel_V11_*.docx`). All chapters have already been migrated from the Handbuch (text, tables, original figures) and are available in Deutsch, Français and Italiano. English is so far only translated for this start page — the remaining pages fall back to German where no translation exists.
 
 ## About TBk
 
@@ -18,4 +18,4 @@ TBk automatically generates the stand mosaic, respectively the stand map, of a f
 - **Data sources** — Vegetation height model (VHM) and further basics
 - **Appendix** — Supplementary materials
 
-Use the language switcher above to switch between Deutsch, Français and English.
+Use the language switcher above to switch between Deutsch, Français, English and Italiano.

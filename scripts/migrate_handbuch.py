@@ -1,19 +1,80 @@
 # -*- coding: utf-8 -*-
-"""Migrate TBk Handbuch (docx) chapters into MkDocs markdown, DE + FR."""
+"""Migrate TBk Handbuch (docx) chapters into MkDocs markdown.
+
+    python migrate_handbuch.py          # DE + FR (original migration, extracts images from DE)
+    python migrate_handbuch.py --it     # IT only (revised DeepL translation, reuses DE images)
+"""
 import docx
 import os
 import re
+import sys
 from docx.oxml.ns import qn
 
 R_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 BLIP = qn("a:blip")
 HYPERLINK = qn("w:hyperlink")
 
-DOCX_DE = r"C:\Users\hbh1\Projects\H07_TBk\01_TBk\Dokumentation\Handbuch\TBk_Manuel_V11_DE.docx"
-DOCX_FR = r"C:\Users\hbh1\Projects\H07_TBk\01_TBk\Dokumentation\Handbuch\TBk_Manuel_V11_FR.docx"
+HANDBUCH = r"C:\Users\hbh1\Projects\H07_TBk\01_TBk\Dokumentation\Handbuch"
+DOCX_DE = os.path.join(HANDBUCH, "TBk_Manual_V11_DE.docx")
+DOCX_FR = os.path.join(HANDBUCH, "TBk_Manual_V11_FR.docx")
+# IT: DeepL translation of the DE manual, revised in track-changes mode by Fabio Romano / Alessandro Stampfli (2026-10)
+DOCX_IT = os.path.join(HANDBUCH, "TBk_Manual_V11_IT_vDeepL_revisione_SF.docx")
 DOCS = r"C:\Users\hbh1\Projects\H07_TBk\01_TBk\Dokumentation\Mkdocs\docs"
 
 IMG_COUNTER = {}  # per-chapter-slug counter, DE pass only
+DRY_RUN = False  # True: only count images, don't write markdown/images
+
+# Post-review corrections applied to the IT markdown (not in the docx). Each one follows a
+# terminology choice the reviewers made elsewhere in the same document, or fixes a typo.
+IT_FIXES = [
+    ("grado di felling", "grado di chiusura"),                      # DeepL artifact (DE: Schlussgrad)
+    ("modelli altimetrici della vegetazione", "modelli di altezza della vegetazione"),
+    ("modello altimetrico della vegetazione", "modello di altezza della vegetazione"),
+    ("fase di transizione", "fase di conversione"),                  # Abb. 1.1 (DE: Überführung)
+    ("popolamenti in fase di ricrescita", "popolamenti in fase di rinnovazione"),  # Abb. 2.5
+    ("lo strati intermedio e inferiore", "gli strati intermedio e inferiore"),
+    ("del strato superiore", "dello strato superiore"),
+    ("anni di rilievo–", "anni di rilievo –"),
+    ("corrispondono di norma a aperture", "corrispondono di norma ad aperture"),
+    ("del diametro superiore", "del diametro dominante"),            # DE: Oberdurchmesser
+    ("non specializzato in silvicoltura", "non specializzato in selvicoltura"),
+    ("mappe TBk", "carte TBk"),
+    ("dalla mappa del Cantone", "dalla carta del Cantone"),
+    ("Mappa indicativa", "Carta indicativa"), ("mappa indicativa", "carta indicativa"),
+    ("nella mappa con una superficie minima", "nella carta con una superficie minima"),
+    ("significato dei livelli nelle fustaie", "significato degli strati nelle fustaie"),
+    ("regime di luce nei livelli inferiori", "regime di luce negli strati inferiori"),
+    ("gli alberi del livello superiore", "gli alberi dello strato superiore"),
+    ("gli alberi del livello intermedio", "gli alberi dello strato intermedio"),
+    ("dei livelli medio e inferiore", "degli strati intermedio e inferiore"),
+    ("che in questi livelli si trovano", "che in questi strati si trovano"),
+    ("del loro strato/livello", "del loro strato superiore"),
+    ("non esisterebbe una struttura disomogenea", "non esisterebbe una struttura irregolare"),
+    ("Livello di altezza della vegetazione", "Piano altitudinale"),  # DE: Vegetationshöhenstufe (FR: étage de végétation)
+    ("Carta dei popolamenti generate", "Carta dei popolamenti generata"),
+    ("Appendice: Stima della provvigione", "Allegato: Stima della provvigione"),
+    ("cap. 2.42", "cap. 2.4.2"),                                     # typo also in DE source
+]
+
+
+def accept_tracked_changes(document):
+    """Accept all track changes in-memory: drop deletions, unwrap insertions, drop change markers."""
+    body = document.element.body
+    for tag in ("w:del", "w:moveFrom"):
+        for el in list(body.iter(qn(tag))):
+            el.getparent().remove(el)
+    for tag in ("w:ins", "w:moveTo"):
+        for el in list(body.iter(qn(tag))):
+            parent = el.getparent()
+            idx = parent.index(el)
+            for child in list(el):
+                parent.insert(idx, child)
+                idx += 1
+            parent.remove(el)
+    for tag in ("w:rPrChange", "w:pPrChange", "w:moveFromRangeStart", "w:moveFromRangeEnd",
+                "w:moveToRangeStart", "w:moveToRangeEnd"):
+        for el in list(body.iter(qn(tag))):
+            el.getparent().remove(el)
 
 
 def slugify(s):
@@ -61,7 +122,7 @@ def embed_image(document, blip_el, chapter_slug, extract):
     ext = part.partname.ext.lstrip(".").lower()
     fname = f"img-{n}.{ext}"
     rel_path = f"assets/img/{chapter_slug}/{fname}"
-    if extract:
+    if extract and not DRY_RUN:
         img_dir = os.path.join(DOCS, "assets", "img", chapter_slug)
         os.makedirs(img_dir, exist_ok=True)
         with open(os.path.join(img_dir, fname), "wb") as f:
@@ -166,6 +227,8 @@ def render_items(document, items, chapter_slug, extract, base_heading_level=1):
 
 
 def write_md(path, title, body_lines, note=None):
+    if DRY_RUN:
+        return
     lines = [f"# {title}", ""]
     if note:
         lines.append(f'!!! info "{note[0]}"')
@@ -296,7 +359,63 @@ def process(document, lang, extract_images):
     return dict(IMG_COUNTER)
 
 
+def migrate_it():
+    """IT pages from the revised DeepL translation. Images are reused from the DE extraction."""
+    global DRY_RUN
+    DRY_RUN = True
+    de_counts = process(docx.Document(DOCX_DE), "de", extract_images=False)
+    DRY_RUN = False
+
+    d_it = docx.Document(DOCX_IT)
+    accept_tracked_changes(d_it)
+    it_counts = process(d_it, "it", extract_images=False)
+
+    mismatches = [s for s in sorted(set(de_counts) | set(it_counts)) if de_counts.get(s, 0) != it_counts.get(s, 0)]
+    for s in mismatches:
+        print(f"MISMATCH {s}: DE={de_counts.get(s, 0)} IT={it_counts.get(s, 0)}")
+    assert not mismatches, "IT image references would point to the wrong DE images"
+    print("image counts DE == IT for all chapters")
+
+    it_files = []
+    for root, _, files in os.walk(DOCS):
+        it_files += [os.path.join(root, f) for f in files if f.endswith(".it.md")]
+    used = set()
+    for p in it_files:
+        with open(p, encoding="utf-8") as f:
+            content = f.read()
+        for old, new in IT_FIXES:
+            if old in content:
+                used.add(old)
+                content = content.replace(old, new)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(content)
+    unused = [o for o, _ in IT_FIXES if o not in used]
+    print(f"IT fixes applied: {len(used)}/{len(IT_FIXES)}" + (f", unused: {unused}" if unused else ""))
+
+    # same source gap as DE: Fig. 4.2 image not embedded -> reuse the image borrowed from FR
+    p = os.path.join(DOCS, "datenquellen", "vhm.it.md")
+    with open(p, encoding="utf-8") as f:
+        content = f.read()
+    marker = "Fig. 4.2 Carta dei popolamenti"
+    if marker in content and "datenquellen-vhm/img-2.jpeg" not in content:
+        content = content.replace(marker, "![Abbildung](../assets/img/datenquellen-vhm/img-2.jpeg)\n\n" + marker)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(content)
+        print("Applied known fix: Fig. 4.2 image (IT)")
+
+    p = os.path.join(DOCS, "glossar.it.md")
+    with open(p, encoding="utf-8") as f:
+        content = f.read()
+    content = content.replace("|  |  |\n| --- | --- |", "| Termine | Definizione |\n| --- | --- |", 1)
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(content)
+
+
 if __name__ == "__main__":
+    if "--it" in sys.argv:
+        migrate_it()
+        sys.exit(0)
+
     d_de = docx.Document(DOCX_DE)
     de_counts = process(d_de, "de", extract_images=True)
 

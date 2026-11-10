@@ -100,6 +100,30 @@ plugins:
             Entwicklungsstufen: Development Stages
             Vorratsschätzung: Volume Estimation
             Technische Doku →: Technical Documentation →
+        - locale: it
+          name: Italiano
+          build: true
+          nav_translations:
+            Start: Home
+            Glossar: Glossario
+            Einführung: Introduzione
+            TBk-Karten: Carte TBk
+            Grundlagen: Informazioni di base
+            Veränderungen Oberschicht: Cambiamenti strato superiore
+            Vertikale Struktur: Struttura verticale
+            Zusatzinfos: Informazioni aggiuntive
+            Abgrenzung & Beschreibung: Delimitazione e descrizione
+            Grundprinzipien: Principi fondamentali
+            Funktionsweise: Funzionamento di TBk
+            Darstellung: Rappresentazione
+            Datenquellen: Fonti dei dati
+            Vegetationshöhenmodell: Modello di altezza (VHM)
+            Wichtigste Quellen: Fonti principali
+            Anhang: Allegati
+            Videos: Video
+            Entwicklungsstufen: Stadi di sviluppo
+            Vorratsschätzung: Stima della provvigione
+            Technische Doku →: Documentazione tecnica →
   - to-pdf:
       cover_subtitle: "TBk Dokumentation (Prototyp)"
       output_path: pdf/tbk-dokumentation.pdf

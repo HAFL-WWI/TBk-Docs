@@ -3,7 +3,7 @@
 Willkommen bei der Dokumentation des **Toolkit Bestandeskarte (TBk)** — automatisiert generierte forstliche Bestandeskarten für die Schweiz, entwickelt an der BFH-HAFL.
 
 !!! info "Prototyp"
-    Dies ist ein **MkDocs-Material-Prototyp** zur Evaluation als neue Plattform für die TBk-Dokumentation (bisher: `Handbuch/TBk_Manuel_V11_*.docx`). Alle Kapitel sind bereits real aus dem Handbuch migriert (Text, Tabellen, Original-Abbildungen) und auf Deutsch sowie Français verfügbar. English ist bisher nur für diese Startseite übersetzt — die übrigen Seiten fallen ohne Übersetzung auf Deutsch zurück.
+    Dies ist ein **MkDocs-Material-Prototyp** zur Evaluation als neue Plattform für die TBk-Dokumentation (bisher: `Handbuch/TBk_Manuel_V11_*.docx`). Alle Kapitel sind bereits real aus dem Handbuch migriert (Text, Tabellen, Original-Abbildungen) und auf Deutsch, Français und Italiano verfügbar (Italienisch: DeepL-Übersetzung, gegengelesen von Fabio Romano und Alessandro Stampfli). English ist bisher nur für diese Startseite übersetzt — die übrigen Seiten fallen ohne Übersetzung auf Deutsch zurück.
 
 ## Über TBk
 
@@ -18,4 +18,4 @@ TBk dient dazu, das Bestandsmosaik bzw. die Bestandeskarte eines Waldgebietes an
 - **Datenquellen** — Vegetationshöhenmodell (VHM) und weitere Grundlagen
 - **Anhang** — Vertiefende Materialien
 
-Nutze den Sprachumschalter oben, um zwischen Deutsch, Français und English zu wechseln.
+Nutze den Sprachumschalter oben, um zwischen Deutsch, Français, English und Italiano zu wechseln.

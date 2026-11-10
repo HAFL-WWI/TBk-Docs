@@ -2,7 +2,7 @@
 
 Prototyp der TBk-Dokumentation auf Basis von [MkDocs](https://www.mkdocs.org/) + [Material](https://squidfunk.github.io/mkdocs-material/).
 
-Migriert schrittweise das bestehende Handbuch (`H07_TBk/01_TBk/Dokumentation/Handbuch/TBk_Manuel_V11_*.docx`) in eine versionierte, mehrsprachige (DE/FR/EN) Online-Dokumentation mit PDF-Export.
+Migriert schrittweise das bestehende Handbuch (`H07_TBk/01_TBk/Dokumentation/Handbuch/TBk_Manuel_V11_*.docx`) in eine versionierte, mehrsprachige (DE/FR/EN/IT) Online-Dokumentation mit PDF-Export.
 
 Hintergrund/Entscheidungen: siehe `H07_TBk/01_TBk/Dokumentation/H07_TBk_doc.md` (Sublog).
 
@@ -29,7 +29,7 @@ mkdocs serve -f mkdocs-plugin.yml -a 127.0.0.1:8001   # technische Doku (docs-pl
 
 ## Mehrsprachigkeit
 
-Jede Seite kann sprachspezifische Varianten haben: `seite.md` (Default/Deutsch), `seite.fr.md`, `seite.en.md`. Fehlt eine Übersetzung, wird automatisch auf die Default-Sprache zurückgefallen ([mkdocs-static-i18n](https://ultrabug.github.io/mkdocs-static-i18n/)).
+Jede Seite kann sprachspezifische Varianten haben: `seite.md` (Default/Deutsch), `seite.fr.md`, `seite.en.md`, `seite.it.md`. Fehlt eine Übersetzung, wird automatisch auf die Default-Sprache zurückgefallen ([mkdocs-static-i18n](https://ultrabug.github.io/mkdocs-static-i18n/)).
 
 ## Bilder & PDFs einbinden
 
