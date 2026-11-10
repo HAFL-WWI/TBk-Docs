@@ -13,7 +13,7 @@
 | Versione | Descrizione |
 | --- | --- |
 | **TBk Plugin** (attuale) | Versione più recente, aggiornata continuamente. Contiene tutte le funzionalità, incluso il calcolo per regioni. [Download ↗](https://nextcloud.bfh.science/index.php/s/Fmmr55zssrLAnfH) |
-| **TBk Core** (stabile) | Versione consolidata con tutte le funzionalità fino a ottobre 2025, testata con QGIS 3.16–3.44. **Non più sviluppata** e **priva** del calcolo per regioni. Può essere installata **in parallelo** alla versione attuale. [Download ↗](https://nextcloud.bfh.science/index.php/s/Pw46A2GCqMDt2Gn) |
+| **TBk Core** (stabile) | Versione consolidata con tutte le funzionalità fino a ottobre 2025, testata con QGIS 3.16–3.44. **Non più sviluppata** e **priva** del calcolo per regioni. Può essere installata **in parallelo** alla versione attuale. [Download ↗](https://nextcloud.bfh.science/index.php/s/RfsR8DRjsnCt2iC) |
 
 ## Installazione come file ZIP
 
