@@ -34,6 +34,29 @@ Erzeugt die vier Eingabe-Raster für den Hauptworkflow: `VHM_10m.tif`, `VHM_150c
 
 Wird das Werkzeug mehrfach ausgeführt, versucht es bereits vorhandene Ausgabedateien automatisch zu löschen (Überschreiben ist nicht möglich) — das funktioniert nicht zuverlässig, wenn eine Datei noch anderswo geöffnet ist. Im Zweifel vorher manuell löschen oder einen anderen Ausgabeort/-namen wählen.
 
+### Neu nach Version 0.5.0
+
+!!! info "Noch nicht im Release 0.5.0"
+    Die folgenden Punkte sind im Branch `dev/main` umgesetzt und kommen mit dem nächsten Release.
+
+- **Gleiches Koordinatensystem nötig**: VHM, Mischungsgrad und Maske müssen dasselbe Koordinatensystem haben, sonst bricht das Werkzeug mit einer Meldung ab.
+- **Virtuelle Raster**: VHM und Mischungsgrad können auch als `.vrt` vorliegen, z.B. für gekachelte Daten.
+- **Maske**: Auch „Nur gewählte Objekte“, gefilterte und temporäre Layer funktionieren als Maske.
+- **Offene Dateien**: Ist eine bestehende Ausgabedatei noch in QGIS oder einem anderen Programm geöffnet, erscheint eine klare Meldung.
+- **Abbrechen** stoppt das Werkzeug nach dem laufenden Schritt. Die Dateien im Ausgabeordner sind dann unvollständig.
+
+Neue erweiterte Parameter:
+
+- **Clip VHM by extent of mask** (Standard: an) — schneidet das VHM zuerst auf die Ausdehnung der Maske zu. Das spart viel Zeit, wenn das VHM deutlich grösser ist als die Maske. Sind beide etwa gleich gross, kann Ausschalten schneller sein.
+- **Subfolder for the outputs** (Standard: leer) — speichert die Ausgaben in einem Unterordner des Ausgabeordners, z.B. `base_data_preprocessed`.
+- **Replacement of VHM NoData with 0** (Standard: aus) — ersetzt NoData im VHM durch 0, bei maskiertem VHM nur innerhalb der Maske.
+- **Value for replacement of forest mixture degree NoData** (Standard: leer) — Nadelholzanteil in % (0–100), der für NoData im Mischungsgrad eingesetzt wird.
+
+!!! warning "NoData im Mischungsgrad"
+    Ohne Ersatzwert werden NoData-Pixel beim Skalieren (Faktor ungleich `1`, also auch mit dem Standardwert `100`) zu 0, d.h. zu 100 % Laubholz. Mit Faktor `1` bleiben sie NoData.
+
+Für eigene Skripte: Der Skalierungsfaktor heisst neu `mg_rescale_factor` (in 0.5.0 irrtümlich `100`).
+
 ## Phase 2 — Generate BK
 
 Werkzeug: **Generate BK** ([Details](tools.md#a-main-workflows)) verkettet folgende Schritte automatisch:

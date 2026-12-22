@@ -34,6 +34,29 @@ Génère les quatre rasters d'entrée pour le workflow principal : `VHM_10m.tif`
 
 Si l'outil est exécuté plusieurs fois, il tente de supprimer automatiquement les fichiers de sortie déjà existants (l'écrasement n'est pas possible) — cela ne fonctionne pas de manière fiable si un fichier est encore ouvert ailleurs. En cas de doute, le supprimer manuellement au préalable ou choisir un autre emplacement/nom de sortie.
 
+### Nouveautés après la version 0.5.0
+
+!!! info "Pas encore dans la version publiée 0.5.0"
+    Les points suivants sont réalisés dans la branche `dev/main` et seront inclus dans la prochaine version.
+
+- **Même système de coordonnées requis** : le VHM, le degré de mélange et le masque doivent avoir le même système de coordonnées, sinon l'outil s'arrête avec un message.
+- **Rasters virtuels** : le VHM et le degré de mélange peuvent aussi être fournis en `.vrt`, p. ex. pour des données en tuiles.
+- **Masque** : l'option « Entités sélectionnées uniquement », les couches filtrées et les couches temporaires fonctionnent aussi comme masque.
+- **Fichiers ouverts** : si un fichier de sortie existant est encore ouvert dans QGIS ou un autre programme, un message clair s'affiche.
+- **Annuler** arrête l'outil après l'étape en cours. Les fichiers du dossier de sortie sont alors incomplets.
+
+Nouveaux paramètres avancés :
+
+- **Clip VHM by extent of mask** (par défaut : activé) — découpe d'abord le VHM selon l'étendue du masque. Le gain de temps est important si le VHM est nettement plus grand que le masque. Si les deux ont à peu près la même étendue, désactiver l'option peut être plus rapide.
+- **Subfolder for the outputs** (par défaut : vide) — enregistre les sorties dans un sous-dossier du dossier de sortie, p. ex. `base_data_preprocessed`.
+- **Replacement of VHM NoData with 0** (par défaut : désactivé) — remplace les NoData du VHM par 0 ; si le VHM est masqué, uniquement à l'intérieur du masque.
+- **Value for replacement of forest mixture degree NoData** (par défaut : vide) — proportion de résineux en % (0–100) utilisée à la place des NoData du degré de mélange.
+
+!!! warning "NoData dans le degré de mélange"
+    Sans valeur de remplacement, la mise à l'échelle (facteur différent de `1`, donc aussi avec la valeur par défaut `100`) transforme les pixels NoData en 0, c.-à-d. 100 % feuillus. Avec le facteur `1`, ils restent NoData.
+
+Pour vos propres scripts : le facteur d'échelle s'appelle désormais `mg_rescale_factor` (dans la 0.5.0, par erreur, `100`).
+
 ## Phase 2 — Generate BK
 
 Outil : **Generate BK** ([détails](tools.md#a-main-workflows)) enchaîne automatiquement les étapes suivantes :

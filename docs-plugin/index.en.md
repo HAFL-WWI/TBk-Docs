@@ -22,6 +22,12 @@ Welcome to the **technical documentation** of the TBk plugin (QGIS) — installa
     - The attribute holding the region name is now called `div_id` (previously `ID_meta`).
     - If you don't need local densities, you now have to untick **"Calculate local densities"** yourself.
 
+## Development state after 0.5.0
+
+Already in the `dev/main` branch, but **not yet included in release 0.5.0**:
+
+- **Preprocessing** (*TBk prepare VHM (and MG)*): `.vrt` as input, faster clipping of large VHMs, replacement of NoData, subfolder for the output, check of the coordinate system. See [Workflows](workflows.md#new-after-version-050).
+
 ## Structure of this documentation
 
 - **[Installation](installation.md)** — requirements, installing the plugin in QGIS

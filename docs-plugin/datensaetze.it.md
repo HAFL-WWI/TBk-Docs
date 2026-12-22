@@ -8,7 +8,7 @@
 | **Modello di altezza della vegetazione (VHM)** | Raster | Risoluzione ≤ 1.5 m, copre l'intero perimetro. Fonte ad es. LiDAR o correlazione di immagini aeree stereoscopiche. Riscalato dallo strumento di preprocessing alle risoluzioni 10×10m (formazione dei popolamenti) e 1.5×1.5m (determinazione del grado di copertura) e allineato insieme al raster del grado di mescolanza. |
 | **Grado di mescolanza (MG)** | Raster (opzionale) | Valori 0–100, che descrivono la proporzione di conifere in % per pixel. Allineato dallo strumento di preprocessing insieme al raster VHM 10×10m. I dati grezzi si presentano spesso con una scala/direzione diversa — vedi [Attenzione: scala del grado di mescolanza](workflows.md#fase-1-preprocessing) nel preprocessing. |
 
-Tutti i dati di input devono essere correttamente georeferenziati (nessun errore di proiezione) e avere il NoData definito correttamente. Non devono necessariamente trovarsi nello stesso sistema di coordinate, ma si raccomanda di proiettare in anticipo tutti i dati nello stesso sistema.
+Tutti i dati di input devono essere correttamente georeferenziati (nessun errore di proiezione) e avere il NoData definito correttamente. Perimetro, VHM e grado di mescolanza dovrebbero trovarsi nello stesso sistema di coordinate; se necessario riproiettarli in anticipo. [Dopo la versione 0.5.0](workflows.md#novita-dopo-la-versione-050) è obbligatorio: il preprocessing lo controlla e altrimenti si interrompe.
 
 ### Controllo degli errori di geometria (perimetro)
 

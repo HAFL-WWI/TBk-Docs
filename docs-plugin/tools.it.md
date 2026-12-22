@@ -16,7 +16,7 @@ Prepara i dati grezzi trasformandoli nei raster di input richiesti da *Generate 
 
 | Strumento | Descrizione |
 | --- | --- |
-| **TBk prepare VHM (and MG)** | Elabora il modello di altezza della vegetazione (VHM) e, opzionalmente, il raster della proporzione di conifere (grado di mescolanza/MG) negli input richiesti da *Generate BK*: `VHM_detail`, `VHM_10m`, `VHM_150cm`, `MG_10m`, `MG_10m_binary`. ⚠️ Sulla scala del grado di mescolanza (0–10'000 vs. 0–100, direzione latifoglie/conifere) vedi il [riquadro di attenzione in Workflow](workflows.md#fase-1-preprocessing). |
+| **TBk prepare VHM (and MG)** | Elabora il modello di altezza della vegetazione (VHM) e, opzionalmente, il raster della proporzione di conifere (grado di mescolanza/MG) negli input richiesti da *Generate BK*: `VHM_detail`, `VHM_10m`, `VHM_150cm`, `MG_10m`, `MG_10m_binary`. ⚠️ Sulla scala del grado di mescolanza (0–10'000 vs. 0–100, direzione latifoglie/conifere) vedi il [riquadro di attenzione in Workflow](workflows.md#fase-1-preprocessing). Novità dalla 0.5.0: vedi [Workflow](workflows.md#novita-dopo-la-versione-050). |
 
 ## c — Stand Delineation (Core)
 

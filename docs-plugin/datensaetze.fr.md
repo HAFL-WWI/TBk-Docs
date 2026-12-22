@@ -8,7 +8,7 @@
 | **Modèle de hauteur de végétation (VHM)** | Raster | Résolution ≤ 1.5 m, couvre l'ensemble du périmètre. Source p. ex. LiDAR ou corrélation d'images aériennes stéréoscopiques. Mis à l'échelle par l'outil de prétraitement aux résolutions 10×10m (formation des peuplements) et 1.5×1.5m (détermination du degré de couverture), et aligné conjointement avec le raster de degré de mélange. |
 | **Degré de mélange (MG)** | Raster (optionnel) | Valeurs 0–100, décrivant la proportion de résineux en % par pixel. Aligné par l'outil de prétraitement conjointement avec le raster VHM 10×10m. Les données brutes se présentent souvent avec une autre échelle/direction — voir [Attention : mise à l'échelle du degré de mélange](workflows.md#phase-1-preprocessing) lors du prétraitement. |
 
-Toutes les données d'entrée doivent être correctement géoréférencées (pas d'erreurs de projection) et avoir une valeur NoData correctement définie. Elles ne doivent pas nécessairement être dans le même système de coordonnées, mais il est recommandé de projeter au préalable toutes les données dans le même système.
+Toutes les données d'entrée doivent être correctement géoréférencées (pas d'erreurs de projection) et avoir une valeur NoData correctement définie. Le périmètre, le VHM et le degré de mélange devraient être dans le même système de coordonnées ; les reprojeter au préalable si nécessaire. [Après la version 0.5.0](workflows.md#nouveautes-apres-la-version-050), c'est obligatoire : le prétraitement le contrôle et s'arrête sinon.
 
 ### Vérification des erreurs de géométrie (périmètre)
 

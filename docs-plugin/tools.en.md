@@ -16,7 +16,7 @@ Prepares raw data into the raster inputs that *Generate BK* needs.
 
 | Tool | Description |
 | --- | --- |
-| **TBk prepare VHM (and MG)** | Processes the vegetation height model (VHM) and, optionally, the coniferous-proportion raster (mixture degree/MG) into the inputs required by *Generate BK*: `VHM_detail`, `VHM_10m`, `VHM_150cm`, `MG_10m`, `MG_10m_binary`. ⚠️ On scaling the mixture degree (0–10,000 vs. 0–100, deciduous/coniferous direction), see the [caution box in Workflows](workflows.md#phase-1-preprocessing). |
+| **TBk prepare VHM (and MG)** | Processes the vegetation height model (VHM) and, optionally, the coniferous-proportion raster (mixture degree/MG) into the inputs required by *Generate BK*: `VHM_detail`, `VHM_10m`, `VHM_150cm`, `MG_10m`, `MG_10m_binary`. ⚠️ On scaling the mixture degree (0–10,000 vs. 0–100, deciduous/coniferous direction), see the [caution box in Workflows](workflows.md#phase-1-preprocessing). New since 0.5.0: see [Workflows](workflows.md#new-after-version-050). |
 
 ## c — Stand Delineation (Core)
 

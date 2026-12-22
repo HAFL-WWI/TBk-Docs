@@ -34,6 +34,29 @@ Genera i quattro raster di input per il workflow principale: `VHM_10m.tif`, `VHM
 
 Se lo strumento viene eseguito più volte, tenta di eliminare automaticamente i file di output già esistenti (la sovrascrittura non è possibile) — questo non funziona in modo affidabile se un file è ancora aperto altrove. In caso di dubbio, eliminarlo manualmente in anticipo oppure scegliere un'altra posizione/nome di output.
 
+### Novità dopo la versione 0.5.0
+
+!!! info "Non ancora nella release 0.5.0"
+    I punti seguenti sono realizzati nel branch `dev/main` e saranno inclusi nella prossima release.
+
+- **Stesso sistema di coordinate necessario**: VHM, grado di mescolanza e maschera devono avere lo stesso sistema di coordinate, altrimenti lo strumento si interrompe con un messaggio.
+- **Raster virtuali**: VHM e grado di mescolanza possono essere forniti anche come `.vrt`, ad es. per dati suddivisi in tasselli.
+- **Maschera**: funzionano come maschera anche "Solo elementi selezionati", i layer filtrati e i layer temporanei.
+- **File aperti**: se un file di output esistente è ancora aperto in QGIS o in un altro programma, compare un messaggio chiaro.
+- **Annulla** ferma lo strumento dopo il passaggio in corso. I file nella cartella di output sono allora incompleti.
+
+Nuovi parametri avanzati:
+
+- **Clip VHM by extent of mask** (default: attivo) — ritaglia dapprima il VHM sull'estensione della maschera. Fa risparmiare molto tempo se il VHM è nettamente più esteso della maschera. Se le estensioni sono simili, disattivarlo può essere più rapido.
+- **Subfolder for the outputs** (default: vuoto) — salva gli output in una sottocartella della cartella di output, ad es. `base_data_preprocessed`.
+- **Replacement of VHM NoData with 0** (default: disattivo) — sostituisce i NoData del VHM con 0; se il VHM è mascherato, solo all'interno della maschera.
+- **Value for replacement of forest mixture degree NoData** (default: vuoto) — proporzione di conifere in % (0–100) usata al posto dei NoData nel grado di mescolanza.
+
+!!! warning "NoData nel grado di mescolanza"
+    Senza valore sostitutivo, la riscalatura (fattore diverso da `1`, quindi anche con il default `100`) trasforma i pixel NoData in 0, cioè 100% latifoglie. Con il fattore `1` restano NoData.
+
+Per i propri script: il fattore di scala si chiama ora `mg_rescale_factor` (nella 0.5.0, per errore, `100`).
+
 ## Fase 2 — Generate BK
 
 Strumento: **Generate BK** ([dettagli](tools.md#a-main-workflows)) concatena automaticamente i seguenti passaggi:

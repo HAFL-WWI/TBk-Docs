@@ -16,7 +16,7 @@ Prépare les données brutes pour obtenir les rasters d'entrée dont *Generate B
 
 | Outil | Description |
 | --- | --- |
-| **TBk prepare VHM (and MG)** | Traite le modèle de hauteur de végétation (VHM) et, en option, le raster de proportion de résineux (degré de mélange/MG) pour obtenir les entrées requises par *Generate BK* : `VHM_detail`, `VHM_10m`, `VHM_150cm`, `MG_10m`, `MG_10m_binary`. ⚠️ Sur la mise à l'échelle du degré de mélange (0–10'000 vs. 0–100, sens feuillus/résineux), voir l'[encadré d'attention dans Workflows](workflows.md#phase-1-preprocessing). |
+| **TBk prepare VHM (and MG)** | Traite le modèle de hauteur de végétation (VHM) et, en option, le raster de proportion de résineux (degré de mélange/MG) pour obtenir les entrées requises par *Generate BK* : `VHM_detail`, `VHM_10m`, `VHM_150cm`, `MG_10m`, `MG_10m_binary`. ⚠️ Sur la mise à l'échelle du degré de mélange (0–10'000 vs. 0–100, sens feuillus/résineux), voir l'[encadré d'attention dans Workflows](workflows.md#phase-1-preprocessing). Nouveautés depuis la 0.5.0 : voir [Workflows](workflows.md#nouveautes-apres-la-version-050). |
 
 ## c — Stand Delineation (Core)
 

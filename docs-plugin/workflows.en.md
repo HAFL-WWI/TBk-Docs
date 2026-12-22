@@ -34,6 +34,29 @@ Generates the four input rasters for the main workflow: `VHM_10m.tif`, `VHM_150c
 
 If the tool is run multiple times, it tries to automatically delete already-existing output files (overwriting isn't possible) — this doesn't work reliably if a file is still open elsewhere. When in doubt, delete manually beforehand or choose a different output location/name.
 
+### New after version 0.5.0
+
+!!! info "Not yet in release 0.5.0"
+    The following points are implemented in the `dev/main` branch and will come with the next release.
+
+- **Same coordinate system required**: VHM, mixture degree and mask must have the same coordinate system, otherwise the tool stops with a message.
+- **Virtual rasters**: VHM and mixture degree can also be provided as `.vrt`, e.g. for tiled data.
+- **Mask**: "Selected features only", filtered and temporary layers also work as mask.
+- **Open files**: if an existing output file is still open in QGIS or another program, a clear message is shown.
+- **Cancel** stops the tool after the current step. The files in the output folder are then incomplete.
+
+New advanced parameters:
+
+- **Clip VHM by extent of mask** (default: on) — first clips the VHM to the extent of the mask. This saves a lot of time if the VHM is much larger than the mask. If both are about the same size, switching it off can be faster.
+- **Subfolder for the outputs** (default: empty) — saves the outputs in a subfolder of the output folder, e.g. `base_data_preprocessed`.
+- **Replacement of VHM NoData with 0** (default: off) — replaces NoData in the VHM with 0; if the VHM is masked, only within the mask.
+- **Value for replacement of forest mixture degree NoData** (default: empty) — coniferous proportion in % (0–100) used in place of NoData in the mixture degree.
+
+!!! warning "NoData in the mixture degree"
+    Without a replacement value, rescaling (factor other than `1`, so also with the default `100`) turns NoData pixels into 0, i.e. 100% deciduous. With factor `1` they stay NoData.
+
+For your own scripts: the rescale factor is now called `mg_rescale_factor` (in 0.5.0 mistakenly `100`).
+
 ## Phase 2 — Generate BK
 
 Tool: **Generate BK** ([details](tools.md#a-main-workflows)) chains the following steps automatically:

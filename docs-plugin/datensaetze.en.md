@@ -8,7 +8,7 @@
 | **Vegetation height model (VHM)** | Raster | Resolution ≤ 1.5 m, covers the entire perimeter. Source e.g. LiDAR or stereo aerial image correlation. Scaled by the preprocessing tool to the resolutions 10×10m (stand formation) and 1.5×1.5m (crown coverage determination) and aligned together with the mixture-degree raster. |
 | **Mixture degree (MG)** | Raster (optional) | Values 0–100, describing the coniferous proportion in % per pixel. Aligned by the preprocessing tool together with the 10×10m VHM raster. Raw data often comes in a different scale/direction — see [Caution: scaling of the mixture degree](workflows.md#phase-1-preprocessing) in preprocessing. |
 
-All input data must be correctly georeferenced (no projection errors) and have NoData correctly defined. It does not necessarily have to be in the same coordinate system, but it is recommended to project all data into the same system beforehand.
+All input data must be correctly georeferenced (no projection errors) and have NoData correctly defined. Perimeter, VHM and mixture degree should be in the same coordinate system; reproject beforehand if necessary. [After version 0.5.0](workflows.md#new-after-version-050) this is mandatory: the preprocessing checks it and otherwise stops.
 
 ### Geometry error checking (perimeter)
 
