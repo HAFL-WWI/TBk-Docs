@@ -4,12 +4,11 @@ Overview of all TBk tools in the QGIS Processing Toolbox, organized by the group
 
 ## a — Main Workflows
 
-Ready-made end-to-end workflows that automatically run several individual tools in the correct order. In the normal case, it's enough to use one of these two tools directly instead of running the individual steps manually.
+Ready-made end-to-end workflow that automatically runs the individual tools in the correct order. In the normal case, it's enough to use this tool directly instead of running the individual steps manually.
 
 | Tool | Description |
 | --- | --- |
-| **Generate BK** | Main workflow: generates the finished stand map from VHM/MG rasters and a perimeter. Details: see [Workflows](workflows.md). |
-| **Generate BK Regionwise** | Like *Generate BK*, but splits the perimeter into sub-regions based on an attribute field, processes them individually and then merges the results back together. This lets stand boundaries be aligned to predefined regions (e.g. logging/access units, ownership boundaries or development boundaries) — the perimeter must already be split into these regions beforehand. Details: [Workflows](workflows.md#variant-generate-bk-regionwise). |
+| **Generate BK** | Main workflow: generates the finished stand map from VHM/MG rasters (MG optional) and a perimeter, incl. local densities and QGIS project. Optionally [by region](workflows.md#processing-by-region) based on an attribute field of the perimeter, also in parallel. Replaces the former tool *Generate BK Regionwise*. Details: see [Workflows](workflows.md#phase-2-generate-bk). |
 
 ## b — Preprocessing
 
@@ -26,7 +25,7 @@ The actual core algorithm: pixel-wise classification based on the vegetation hei
 | Tool | Description |
 | --- | --- |
 | **1 Delineate Stand** | Stand classification based on a vegetation height raster (typically a 10×10m maximum-height raster from LiDAR or stereo aerial image correlation data). Result: raw, classified stand polygons. |
-| **2 Simplify and Clean** | Cleans up the raw classification: **unconditionally** eliminates polygons below the minimum area (always merged into the largest neighbour by area, regardless of height similarity) and simplifies the stand boundaries based on the simplification tolerance. |
+| **2 Simplify and Clean** | Cleans up the raw classification: **unconditionally** eliminates polygons below the minimum area (always merged into the neighbour with the longest shared boundary, regardless of height similarity) and simplifies the stand boundaries based on the simplification tolerance, optionally with additional smoothing. |
 
 ## d — Postprocessing Geometry
 
@@ -47,6 +46,8 @@ Computes and adds the content attributes of the stand map.
 | **5 Calculate crown coverage** | Calculates the crown coverage (DG) per stand from the 150cm VHM. |
 | **6 Add coniferous proportion** | Adds the coniferous proportion (NH, in %) per stand from the mixture-degree raster. |
 | **Append stand attributes** | Adds further stand attributes (vegetation zone, forest site) via spatial join. |
+| **Estimate hdom for existing stands** | Estimates the dominant height (hdom) from the VHM for existing stand boundaries that were not generated with TBk. |
+| **Calculate Dauerwald phase (DW_Phase)** | Adds the Dauerwald (continuous cover forest) conversion phase according to Schütz (`DW_Phase`, `DW_Phase_abc`) from hdom, NH, vegetation zone and crown coverage, if desired directly in the input file. Stands without NH use the thresholds for deciduous stands. |
 
 ## f — Additional Modules
 
@@ -54,12 +55,12 @@ Optional add-on modules, usually applied **after** the main workflow to an alrea
 
 | Tool | Description |
 | --- | --- |
-| **TBk postprocess local density** | Detects zones of different local density (crown-coverage classes) within the stand polygons, e.g. to delineate particularly dense or sparse sub-areas. Configurable percentage thresholds and moving-window radii per class; small holes/slivers are filtered out, optionally smoothed ("buffer smoothing"). |
-| **TBk postprocess ddom SD estimate** | Estimates the dominant breast-height diameter (ddom) and, based on it, the development stage (SD/Stade de développement) from hdom, coniferous proportion (NH) and forest site/site quality. |
-| **TBk postprocess V estimate** | Estimates the growing stock (volume) from hdom, crown coverage (DG) and coniferous proportion (NH). |
+| **TBk postprocess local density** | Detects zones of different local density (crown-coverage classes) within the stand polygons, e.g. to delineate particularly dense or sparse sub-areas. Configurable percentage thresholds and moving-window radii per class; small holes/slivers are filtered out, optionally smoothed ("buffer smoothing"). With default values already part of *Generate BK*. |
+| **TBk postprocess ddom SD estimate** | Estimates the dominant breast-height diameter (ddom) and, based on it, the development stage (SD/Stade de développement) from hdom, coniferous proportion (NH) and forest site/site quality. Without a table (CSV) of your own, the forest site → site quality key of the canton of Bern is used. |
+| **TBk postprocess V estimate** | Estimates the growing stock (volume) from hdom, crown coverage (DG) and coniferous proportion (NH). The stratification table (CSV) must be provided, it is not included in the plugin. |
 | **TBk postprocess OS Change** | Computes the change in the upper layer between two TBk map states (development of the crown-coverage layer, `dg_layer`). |
 | **TBk WIS.2 Web prep export (KML)** | Prepares a stand map for export to WIS.2 Web. |
-| **TBk WIS.2 Desktop export (XML)** | Exports a generated stand map for WIS.2 Desktop. |
+| **TBk WIS.2 Desktop export (XML)** | Exports a generated stand map for WIS.2 Desktop. WIS.2 requires a numeric `div_id`: region names (text) are replaced by numbers during export, and the mapping is listed as a warning in the log. Without a `div_id`, 1 is exported. |
 | **TBk WIS.2 Web import CSV** | Imports data from a WIS.2 Web CSV export. |
 
 !!! note "Not covered in this overview"

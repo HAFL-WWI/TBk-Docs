@@ -4,12 +4,11 @@
 
 ## a — Main Workflows
 
-Fertige Gesamt-Workflows, die mehrere Einzelwerkzeuge automatisch in der richtigen Reihenfolge ausführen. Für den Normalfall reicht es, direkt eines dieser beiden Werkzeuge zu verwenden, statt die Einzelschritte manuell auszuführen.
+Fertiger Gesamt-Workflow, der die Einzelwerkzeuge automatisch in der richtigen Reihenfolge ausführt. Für den Normalfall reicht es, direkt dieses Werkzeug zu verwenden, statt die Einzelschritte manuell auszuführen.
 
 | Werkzeug | Beschreibung |
 | --- | --- |
-| **Generate BK** | Haupt-Workflow: erzeugt aus VHM/MG-Rastern und Perimeter die fertige Bestandeskarte. Details siehe [Workflows](workflows.md). |
-| **Generate BK Regionwise** | Wie *Generate BK*, aber unterteilt den Perimeter anhand eines Attributfelds in Teilregionen, verarbeitet diese einzeln und führt die Ergebnisse anschliessend wieder zusammen. Damit lassen sich Bestandesgrenzen an vorgegebenen Regionen ausrichten (z.B. Erschliessungseinheiten, Eigentümer- oder Erschliessungsgrenzen) — der Perimeter muss dafür vorher bereits in diese Regionen aufgeteilt sein. Details: [Workflows](workflows.md#variante-generate-bk-regionwise). |
+| **Generate BK** | Haupt-Workflow: erzeugt aus VHM/MG-Rastern (MG optional) und Perimeter die fertige Bestandeskarte, inkl. lokaler Dichten und QGIS-Projekt. Optional [regionsweise](workflows.md#regionsweise-verarbeitung) anhand eines Attributfelds des Perimeters, auch parallel. Ersetzt das frühere Werkzeug *Generate BK Regionwise*. Details siehe [Workflows](workflows.md#phase-2-generate-bk). |
 
 ## b — Preprocessing
 
@@ -26,7 +25,7 @@ Der eigentliche Kern-Algorithmus: pixelweise Klassifikation anhand des Vegetatio
 | Werkzeug | Beschreibung |
 | --- | --- |
 | **1 Delineate Stand** | Bestandes-Klassifikation anhand eines Vegetationshöhen-Rasters (üblicherweise ein 10×10m-Maximalhöhen-Raster aus LiDAR- oder Stereo-Luftbildkorrelation-Daten). Ergebnis: rohe, klassifizierte Bestandespolygone. |
-| **2 Simplify and Clean** | Bereinigt die rohe Klassifikation: eliminiert Polygone unterhalb der Mindestfläche **unbedingt** (wird immer in den flächenmässig grössten Nachbarn gemergt, unabhängig von der Höhenähnlichkeit) und vereinfacht die Bestandesgrenzen anhand der Vereinfachungstoleranz. |
+| **2 Simplify and Clean** | Bereinigt die rohe Klassifikation: eliminiert Polygone unterhalb der Mindestfläche **unbedingt** (wird immer in den Nachbarn mit der längsten gemeinsamen Grenze gemergt, unabhängig von der Höhenähnlichkeit) und vereinfacht die Bestandesgrenzen anhand der Vereinfachungstoleranz, optional mit zusätzlicher Glättung. |
 
 ## d — Postprocessing Geometry
 
@@ -47,6 +46,8 @@ Berechnet und ergänzt die inhaltlichen Attribute der Bestandeskarte.
 | **5 Calculate crown coverage** | Berechnet den Deckungsgrad (DG) je Bestand aus dem 150cm-VHM. |
 | **6 Add coniferous proportion** | Ergänzt den Nadelholzanteil (NH, in %) je Bestand aus dem Mischungsgrad-Raster. |
 | **Append stand attributes** | Ergänzt weitere Bestandes-Attribute (Vegetationszone, Waldstandort) per räumlichem Join. |
+| **Estimate hdom for existing stands** | Schätzt die Oberhöhe (hdom) aus dem VHM für bereits vorhandene Bestandesgrenzen, die nicht mit TBk erzeugt wurden. |
+| **Calculate Dauerwald phase (DW_Phase)** | Ergänzt die Dauerwald-Überführungsphase nach Schütz (`DW_Phase`, `DW_Phase_abc`) aus hdom, NH, Vegetationszone und Deckungsgraden, auf Wunsch direkt in der Eingabedatei. Bestände ohne NH verwenden die Laubholz-Schwellenwerte. |
 
 ## f — Additional Modules
 
@@ -54,12 +55,12 @@ Optionale Zusatzmodule, die üblicherweise **nach** dem Hauptworkflow auf eine b
 
 | Werkzeug | Beschreibung |
 | --- | --- |
-| **TBk postprocess local density** | Erkennt innerhalb der Bestandespolygone Zonen unterschiedlicher lokaler Dichte (Deckungsgrad-Klassen), z.B. um besonders dichte oder lückige Teilflächen abzugrenzen. Konfigurierbare Prozent-Schwellen und Fenster-Radien je Klasse; kleine Löcher/Splitter werden gefiltert, optional geglättet ("buffer smoothing"). |
-| **TBk postprocess ddom SD estimate** | Schätzt den dominanten Brusthöhendurchmesser (ddom) und darauf aufbauend die Entwicklungsstufe (SD/Stade de développement) aus hdom, Nadelholzanteil (NH) und Waldstandort/Bonität. |
-| **TBk postprocess V estimate** | Schätzt den Vorrat (Volumen) aus hdom, Deckungsgrad (DG) und Nadelholzanteil (NH). |
+| **TBk postprocess local density** | Erkennt innerhalb der Bestandespolygone Zonen unterschiedlicher lokaler Dichte (Deckungsgrad-Klassen), z.B. um besonders dichte oder lückige Teilflächen abzugrenzen. Konfigurierbare Prozent-Schwellen und Fenster-Radien je Klasse; kleine Löcher/Splitter werden gefiltert, optional geglättet ("buffer smoothing"). Mit den Standardwerten bereits Teil von *Generate BK*. |
+| **TBk postprocess ddom SD estimate** | Schätzt den dominanten Brusthöhendurchmesser (ddom) und darauf aufbauend die Entwicklungsstufe (SD/Stade de développement) aus hdom, Nadelholzanteil (NH) und Waldstandort/Bonität. Ohne eigene Tabelle (CSV) wird die Zuordnung Waldstandort → Bonität des Kantons Bern verwendet. |
+| **TBk postprocess V estimate** | Schätzt den Vorrat (Volumen) aus hdom, Deckungsgrad (DG) und Nadelholzanteil (NH). Die Stratifizierungstabelle (CSV) muss angegeben werden, sie ist im Plugin nicht enthalten. |
 | **TBk postprocess OS Change** | Berechnet die Veränderung der Oberschicht zwischen zwei TBk-Kartenständen (Entwicklung der Deckungsgrad-Ebene, `dg_layer`). |
 | **TBk WIS.2 Web prep export (KML)** | Bereitet eine Bestandeskarte für den Export nach WIS.2 Web auf. |
-| **TBk WIS.2 Desktop export (XML)** | Exportiert eine erzeugte Bestandeskarte für WIS.2 Desktop. |
+| **TBk WIS.2 Desktop export (XML)** | Exportiert eine erzeugte Bestandeskarte für WIS.2 Desktop. WIS.2 verlangt eine numerische `div_id`: Regionsnamen (Text) werden beim Export durch Zahlen ersetzt, die Zuordnung steht als Warnung im Log. Ohne `div_id` wird 1 exportiert. |
 | **TBk WIS.2 Web import CSV** | Importiert Daten aus einem WIS.2-Web-CSV-Export. |
 
 !!! note "Nicht in dieser Übersicht"

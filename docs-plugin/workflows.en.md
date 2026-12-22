@@ -6,7 +6,7 @@ A complete TBk run consists of two phases:
 
 ```mermaid
 flowchart LR
-    A["b Preprocessing<br/>TBk prepare VHM (and MG)"] --> B["a Main Workflows<br/>Generate BK / Generate BK Regionwise"]
+    A["b Preprocessing<br/>TBk prepare VHM (and MG)"] --> B["a Main Workflows<br/>Generate BK"]
     B --> C["f Additional Modules<br/>(optional, as needed)"]
 ```
 
@@ -40,34 +40,60 @@ Tool: **Generate BK** ([details](tools.md#a-main-workflows)) chains the followin
 
 1. **Delineate Stand** (c) — pixel-wise classification → polygonized, raw stand boundaries
 2. **Simplify and Clean** (c) — eliminate small stands, simplify geometry
-3. **Merge Similar Neighbours** (d) — merge adjacent stands with similar dominant height (hdom)
-4. **Clip to Perimeter and Eliminate Gaps** (d) — clip to the project perimeter, close gaps
+3. **Clip to Perimeter and Eliminate Gaps** (d) — clip to the project perimeter, close gaps
+4. **Merge Similar Neighbours** (d) — merge adjacent stands with similar dominant height (hdom)
 5. **Calculate Crown Coverage** (e) — crown coverage (DG) per stand from the 150cm VHM
 6. **Add Coniferous Proportion** (e) — coniferous proportion (NH, %) from the mixture-degree raster
-7. **Append Stand Attributes** (e) — spatial join: vegetation zone, forest site
-8. **TBk Postprocess Cleanup** (g, internal) — final field cleanup → `TBk_Bestandeskarte.gpkg`
+7. **Hdom diff** (g, internal) — difference raster between hdom and VHM (`bk_process/diff_hdom_vhm.tif`)
+8. **Append Stand Attributes** (e) — spatial join: vegetation zone, forest site; then field cleanup → `TBk_Bestandeskarte.gpkg`
 9. **Create TBk Project** (g, internal) — generates `TBk_Project.qgz` for visualization
+10. **Local Density** (f) — zones of different local density → `local_densities/`
 
-Inputs: the four rasters from Phase 1 plus the project perimeter. An output folder must be specified (see [Usage](anwendung.md#output-location)).
+Inputs: the rasters from Phase 1 (MG optional) plus the project perimeter. An output folder must be specified (see [Usage](anwendung.md#output-location)).
 
-Two optional checkboxes in the dialog:
+Important options in the dialog:
+
+- **Region field in the perimeter layer** (optional) — processing by region, see [below](#processing-by-region)
+- **Calculate local densities** (default: on) — additionally runs the local density analysis (can take considerably longer depending on perimeter size, disable if not needed)
+
+Among the advanced parameters:
 
 - **Create subfolder with timestamp** (default: on) — creates a `{YYYYMMDD-HHMM}` subfolder
-- **Calculate local densities** (default: off) — additionally runs the local density analysis (can take considerably longer depending on perimeter size)
+- **Calculate hdom/VHM difference raster** (default: on) — step 7
+- **Additional smoothing of stand boundaries** (default: off) — smooths the stand boundaries in addition to the simplification
 
-### Variant: Generate BK Regionwise
+Interrupted runs can be [resumed](anwendung.md#resuming-interrupted-runs).
 
-Like *Generate BK*, but the perimeter is first split into sub-regions (features) based on an attribute field. Each sub-region goes through the complete process individually, after which all partial results are merged back into one overall stand map.
+### Without mixture degree (MG)
 
-**Use case**: this allows stand boundaries to be aligned to predefined regions — e.g. logging/access units, ownership boundaries or development boundaries. Within each region, stands are delineated independently of neighbouring regions, so no stand boundary crosses a region boundary.
+The two MG rasters are optional. Without them, the coniferous proportion (NH) stays empty (NULL) and is shown as `-` in the labels. The Dauerwald phase (`PH_STRUCTURE`) is still calculated, but uses the thresholds for **deciduous** stands. In forests with many conifers it should then be interpreted with caution. TBk writes a warning to the log in this case.
 
-**Requirement**: for this, the perimeter must already be split into these regions beforehand — as a vector layer with one feature per region (or an attribute field that assigns each feature to its region). TBk itself does not clip the perimeter along the region boundaries; it processes the already-existing sub-regions individually.
+### Processing by region
+
+If an attribute field of the perimeter is selected under **Region field in the perimeter layer**, *Generate BK* processes each region (each unique value of the field) individually and then merges the results into one overall stand map. If the field is left empty, the whole perimeter is processed at once. This used to be a separate tool (*Generate BK Regionwise*).
+
+**Use cases**:
+
+- **Aligning stand boundaries to regions**, e.g. logging/access units or ownership boundaries: stands are delineated independently in each region, so no stand boundary crosses a region boundary.
+- **Large areas**: less memory is needed, and regions can be computed in parallel.
+
+**Requirement**: the perimeter must already be split into these regions, with an attribute field that assigns each feature to its region. Features with the same value are combined. TBk does not split the perimeter along region boundaries itself.
+
+**In the result**, the `ID` of each stand starts with the region name, which is also stored in the attribute `div_id`.
+
+Advanced parameters for regions:
+
+- **Number of regions processed in parallel** (default: 1) — computes several regions at the same time in background processes. If one region fails, the others continue, and the failed ones are listed at the end.
+- **Treat small regions as a single stand** (default: off) — regions below the area threshold (default: 1000 m²) are taken over as one single stand without stand delineation. This is faster; hdom is then an estimate.
+
+!!! warning "Memory use with parallel processing"
+    Each process needs the memory for its region, several GB for large regions. Start with few processes (e.g. 2) and watch the memory usage.
 
 ## Phase 3 — Additional Modules (optional)
 
 As needed, based on the finished stand map from Phase 2:
 
-- **Local density** — delineate zones of different stand density within the polygons
+- **Local density** — delineate zones of different stand density within the polygons (by default already part of *Generate BK*; run it separately to use other thresholds)
 - **Development stage (ddom/SD)** and **volume estimate (V)** — estimate derived attributes
 - **OS Change** — compute the change between two TBk map states
 - **WIS.2 export/import** — interface to WIS.2 Web/Desktop

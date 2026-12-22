@@ -34,11 +34,30 @@ The main workflow ([Generate BK](workflows.md)) creates a timestamped subfolder 
 {output folder}/{YYYYMMDD-HHMM}/
 ├── TBk_Bestandeskarte.gpkg      Result: the stand map
 ├── TBk_Project.qgz              QGIS project for visualization
-├── bk_process/                  Intermediate results
-└── dg_layers/                   Crown coverage raster layers
+├── bk_process/                  Intermediate results and log (tbk_processing.log)
+├── dg_layers/                   Crown coverage raster layers
+└── local_densities/             Zones of local density (if enabled)
 ```
 
 Creating the timestamped subfolder can be disabled via the advanced parameter **"Create subfolder with timestamp"**.
+
+When [processing by region](workflows.md#processing-by-region), `bk_process/regions/` additionally contains one folder per region.
+
+## Resuming interrupted runs
+
+A cancelled or failed run of *Generate BK* can be resumed; steps that are already finished are skipped:
+
+1. As output folder, choose the **result folder of the interrupted run** (i.e. the timestamped folder itself)
+2. Disable **"Create subfolder with timestamp"**
+3. Run again with otherwise identical inputs and parameters
+
+## Displaying the results
+
+`TBk_Project.qgz` shows all results fully styled. The TBk styles are also embedded in the GeoPackages: if `TBk_Bestandeskarte.gpkg` is loaded into QGIS on its own, it is immediately coloured by dominant height (hdom) and shown with TBk labels. Further styles (coniferous proportion, stand boundaries, Dauerwald code) can be selected in the layer properties under **Style → Load Style → From database**.
+
+## Version and log
+
+Every run reports the TBk version in the Processing log. `bk_process/tbk_processing.log` starts with the versions (TBk, QGIS, GDAL etc.) and the parameters used. Version and parameters are also stored in the metadata of `TBk_Bestandeskarte.gpkg`. Please include this log file when reporting errors.
 
 ## Cleaning up temporary data
 

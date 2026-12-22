@@ -5,7 +5,22 @@ Benvenuti nella **documentazione tecnica** del plugin TBk (QGIS) — installazio
 !!! info "Prototipo"
     Questo è il prototipo della documentazione tecnica, tenuta separata dalla [documentazione dei contenuti](https://HAFL-WWI.github.io/TBk-Docs/tbk/) (contenuti delle carte dei popolamenti, legende, interpretazione). Le due documentazioni vengono create in modo indipendente come siti/PDF separati.
 
-    I contenuti qui riportati riflettono lo stato di sviluppo del branch `dev/modularized` nel [repository del plugin TBk](https://github.com/HAFL-WWI/TBk) (diventerà a breve `main`).
+    I contenuti qui riportati si riferiscono alla **versione 0.5.0** del plugin ([release ↗](https://github.com/HAFL-WWI/TBk/releases/tag/v0.5.0), branch `main` nel [repository del plugin TBk](https://github.com/HAFL-WWI/TBk)).
+
+## Novità della versione 0.5.0
+
+- **Un solo workflow principale**: *Generate BK* sostituisce anche *Generate BK Regionwise*. Le regioni sono ora un'opzione, vedi [Elaborazione per regioni](workflows.md#elaborazione-per-regioni).
+- **Elaborazione parallela** di più regioni e **ripresa** delle esecuzioni interrotte, vedi [Utilizzo](anwendung.md#riprendere-unesecuzione-interrotta).
+- Le **densità locali** vengono calcolate per default.
+- **Grado di mescolanza opzionale**: *Generate BK* funziona anche senza raster MG, vedi [Workflow](workflows.md#senza-grado-di-mescolanza-mg).
+- **Stili incorporati**: la carta dei popolamenti appare subito nella rappresentazione TBk, anche senza il progetto QGIS.
+- **Nuovi strumenti**: fase di conversione a bosco permanente e hdom per popolamenti esistenti, vedi [Strumenti](tools.md#e-postprocessing-attributes).
+- **Versione di TBk** indicata nella cassetta degli strumenti, nel log e nei metadati della carta dei popolamenti.
+
+!!! warning "Da osservare nel passaggio da una versione precedente"
+    - Nei propri script e modelli sostituire `TBk:Generate BK Regionwise` con `TBk:Generate BK` (campo della regione: parametro `fieldname_region`).
+    - L'attributo con il nome della regione si chiama ora `div_id` (finora `ID_meta`).
+    - Se le densità locali non servono, ora occorre disattivare **"Calculate local densities"** manualmente.
 
 ## Struttura di questa documentazione
 

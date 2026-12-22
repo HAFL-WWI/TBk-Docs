@@ -6,7 +6,7 @@ Une exécution complète de TBk comprend deux phases :
 
 ```mermaid
 flowchart LR
-    A["b Preprocessing<br/>TBk prepare VHM (and MG)"] --> B["a Main Workflows<br/>Generate BK / Generate BK Regionwise"]
+    A["b Preprocessing<br/>TBk prepare VHM (and MG)"] --> B["a Main Workflows<br/>Generate BK"]
     B --> C["f Additional Modules<br/>(optionnel, selon besoin)"]
 ```
 
@@ -40,34 +40,60 @@ Outil : **Generate BK** ([détails](tools.md#a-main-workflows)) enchaîne automa
 
 1. **Delineate Stand** (c) — classification pixel par pixel → limites de peuplements brutes, polygonisées
 2. **Simplify and Clean** (c) — éliminer les petits peuplements, simplifier la géométrie
-3. **Merge Similar Neighbours** (d) — fusionner les peuplements voisins de hauteur dominante (hdom) similaire
-4. **Clip to Perimeter and Eliminate Gaps** (d) — découper selon le périmètre du projet, refermer les lacunes
+3. **Clip to Perimeter and Eliminate Gaps** (d) — découper selon le périmètre du projet, refermer les lacunes
+4. **Merge Similar Neighbours** (d) — fusionner les peuplements voisins de hauteur dominante (hdom) similaire
 5. **Calculate Crown Coverage** (e) — degré de couverture (DG) par peuplement à partir du VHM 150cm
 6. **Add Coniferous Proportion** (e) — proportion de résineux (NH, %) à partir du raster de degré de mélange
-7. **Append Stand Attributes** (e) — jointure spatiale : zone de végétation, station forestière
-8. **TBk Postprocess Cleanup** (g, interne) — nettoyage final des champs → `TBk_Bestandeskarte.gpkg`
+7. **Hdom diff** (g, interne) — raster de différence entre hdom et VHM (`bk_process/diff_hdom_vhm.tif`)
+8. **Append Stand Attributes** (e) — jointure spatiale : zone de végétation, station forestière ; puis nettoyage des champs → `TBk_Bestandeskarte.gpkg`
 9. **Create TBk Project** (g, interne) — génère `TBk_Project.qgz` pour la visualisation
+10. **Local Density** (f) — zones de densité locale différente → `local_densities/`
 
-Entrées : les quatre rasters de la phase 1 ainsi que le périmètre du projet. Un dossier de sortie doit être indiqué (voir [Utilisation](anwendung.md#emplacement-de-la-sortie)).
+Entrées : les rasters de la phase 1 (MG optionnel) ainsi que le périmètre du projet. Un dossier de sortie doit être indiqué (voir [Utilisation](anwendung.md#emplacement-de-la-sortie)).
 
-Deux cases à cocher optionnelles dans la boîte de dialogue :
+Options importantes de la boîte de dialogue :
+
+- **Region field in the perimeter layer** (optionnel) — traitement par région, voir [ci-dessous](#traitement-par-region)
+- **Calculate local densities** (par défaut : activé) — exécute en plus l'analyse de densité locale (peut prendre nettement plus de temps selon la taille du périmètre, à désactiver si elle n'est pas nécessaire)
+
+Parmi les paramètres avancés :
 
 - **Create subfolder with timestamp** (par défaut : activé) — crée un sous-dossier `{YYYYMMDD-HHMM}`
-- **Calculate local densities** (par défaut : désactivé) — exécute en plus l'analyse de densité locale (peut prendre nettement plus de temps selon la taille du périmètre)
+- **Calculate hdom/VHM difference raster** (par défaut : activé) — étape 7
+- **Additional smoothing of stand boundaries** (par défaut : désactivé) — lisse les limites de peuplements en plus de la simplification
 
-### Variante : Generate BK Regionwise
+Les exécutions interrompues peuvent être [reprises](anwendung.md#reprendre-une-execution-interrompue).
 
-Comme *Generate BK*, mais le périmètre est d'abord subdivisé en sous-régions (features) sur la base d'un champ d'attribut. Chaque sous-région parcourt le processus complet individuellement, puis tous les résultats partiels sont à nouveau fusionnés en une carte des peuplements globale.
+### Sans degré de mélange (MG)
 
-**Cas d'usage** : cela permet d'aligner les limites de peuplements sur des régions prédéfinies — p. ex. unités d'exploitation/desserte, limites de propriété ou limites de desserte. À l'intérieur de chaque région, les peuplements sont délimités indépendamment des régions voisines, de sorte qu'aucune limite de peuplement ne traverse une limite de région.
+Les deux rasters MG sont optionnels. Sans eux, la proportion de résineux (NH) reste vide (NULL) et les étiquettes affichent `-`. La phase de conversion en forêt permanente (`PH_STRUCTURE`) est tout de même calculée, mais avec les seuils valables pour les **feuillus**. Dans les forêts riches en résineux, elle doit alors être interprétée avec prudence. TBk émet un avertissement à ce sujet dans le journal.
 
-**Condition préalable** : le périmètre doit pour cela déjà être subdivisé au préalable en ces régions — sous forme de couche vectorielle avec une entité par région (ou un champ d'attribut qui assigne sa région à chaque entité). TBk lui-même ne découpe pas le périmètre selon les limites de région, mais traite individuellement les sous-régions déjà existantes.
+### Traitement par région
+
+Si un champ d'attribut du périmètre est choisi sous **Region field in the perimeter layer**, *Generate BK* traite chaque région (chaque valeur unique du champ) individuellement, puis fusionne les résultats en une carte des peuplements globale. Si le champ reste vide, tout le périmètre est traité en une fois. Il s'agissait auparavant d'un outil distinct (*Generate BK Regionwise*).
+
+**Cas d'usage** :
+
+- **Aligner les limites de peuplements sur des régions**, p. ex. unités de desserte ou limites de propriété : les peuplements sont délimités indépendamment dans chaque région, aucune limite de peuplement ne traverse une limite de région.
+- **Grandes surfaces** : le besoin en mémoire est réduit et les régions peuvent être calculées en parallèle.
+
+**Condition préalable** : le périmètre doit déjà être subdivisé en ces régions, avec un champ d'attribut qui assigne sa région à chaque entité. Les entités ayant la même valeur sont regroupées. TBk ne découpe pas lui-même le périmètre selon des limites de région.
+
+**Dans le résultat**, l'`ID` de chaque peuplement commence par le nom de la région, qui figure aussi dans l'attribut `div_id`.
+
+Paramètres avancés pour les régions :
+
+- **Number of regions processed in parallel** (par défaut : 1) — calcule plusieurs régions simultanément dans des processus d'arrière-plan. Si une région échoue, les autres continuent ; les régions échouées sont listées à la fin.
+- **Treat small regions as a single stand** (par défaut : désactivé) — les régions inférieures au seuil de surface (par défaut : 1000 m²) sont reprises comme un seul peuplement, sans délimitation. C'est plus rapide ; hdom est alors une estimation.
+
+!!! warning "Mémoire vive lors du traitement parallèle"
+    Chaque processus a besoin de la mémoire vive de sa région, soit plusieurs Go pour les grandes régions. Commencer avec peu de processus (p. ex. 2) et surveiller l'utilisation de la mémoire.
 
 ## Phase 3 — Additional Modules (optionnel)
 
 Selon besoin, sur la base de la carte des peuplements terminée de la phase 2 :
 
-- **Densité locale** — délimiter des zones de densité de peuplement différente au sein des polygones
+- **Densité locale** — délimiter des zones de densité de peuplement différente au sein des polygones (fait déjà partie de *Generate BK* par défaut ; à exécuter séparément pour utiliser d'autres seuils)
 - **Stade de développement (ddom/SD)** et **estimation du volume (V)** — estimer des attributs dérivés
 - **OS Change** — calculer le changement entre deux états de carte TBk
 - **Export/import WIS.2** — interface avec WIS.2 Web/Desktop

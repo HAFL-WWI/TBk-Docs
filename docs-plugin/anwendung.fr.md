@@ -34,11 +34,30 @@ Le workflow principal ([Generate BK](workflows.md)) crée par défaut un sous-do
 {dossier de sortie}/{YYYYMMDD-HHMM}/
 ├── TBk_Bestandeskarte.gpkg      Résultat : la carte des peuplements
 ├── TBk_Project.qgz              Projet QGIS pour la visualisation
-├── bk_process/                  Résultats intermédiaires
-└── dg_layers/                   Couches raster du degré de couverture
+├── bk_process/                  Résultats intermédiaires et journal (tbk_processing.log)
+├── dg_layers/                   Couches raster du degré de couverture
+└── local_densities/             Zones de densité locale (si activé)
 ```
 
 La création du sous-dossier horodaté peut être désactivée via le paramètre avancé **« Create subfolder with timestamp »**.
+
+Lors du [traitement par région](workflows.md#traitement-par-region), `bk_process/regions/` contient en plus un dossier par région.
+
+## Reprendre une exécution interrompue
+
+Une exécution de *Generate BK* annulée ou échouée peut être reprise ; les étapes déjà terminées sont alors ignorées :
+
+1. Choisir comme dossier de sortie le **dossier de résultats de l'exécution interrompue** (c.-à-d. le dossier horodaté lui-même)
+2. Désactiver **« Create subfolder with timestamp »**
+3. Relancer avec des entrées et paramètres par ailleurs identiques
+
+## Affichage des résultats
+
+`TBk_Project.qgz` présente tous les résultats déjà mis en forme. Les styles TBk sont en outre intégrés dans les GeoPackages : si `TBk_Bestandeskarte.gpkg` est chargé seul dans QGIS, il apparaît directement coloré selon la hauteur dominante (hdom) et avec les étiquettes TBk. D'autres styles (proportion de résineux, limites de peuplements, code de forêt permanente) peuvent être choisis dans les propriétés de la couche sous **Style → Charger le style → Depuis la base de données**.
+
+## Version et journal
+
+Chaque exécution indique la version de TBk dans le journal de traitement. `bk_process/tbk_processing.log` commence par les versions (TBk, QGIS, GDAL, etc.) et les paramètres utilisés. La version et les paramètres figurent aussi dans les métadonnées de `TBk_Bestandeskarte.gpkg`. Merci de joindre ce fichier journal lorsque vous signalez une erreur.
 
 ## Nettoyage des données temporaires
 

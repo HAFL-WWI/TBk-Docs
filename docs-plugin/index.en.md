@@ -5,7 +5,22 @@ Welcome to the **technical documentation** of the TBk plugin (QGIS) — installa
 !!! info "Prototype"
     This is the prototype of the technical documentation, kept separate from the [content documentation](https://HAFL-WWI.github.io/TBk-Docs/tbk/) (stand map contents, legends, interpretation). Both documentations are built independently as separate sites/PDFs.
 
-    The content here reflects the state of the `dev/modularized` branch in the [TBk plugin repository](https://github.com/HAFL-WWI/TBk) (will soon become `main`).
+    The content here refers to **version 0.5.0** of the plugin ([release ↗](https://github.com/HAFL-WWI/TBk/releases/tag/v0.5.0), `main` branch in the [TBk plugin repository](https://github.com/HAFL-WWI/TBk)).
+
+## New in version 0.5.0
+
+- **One main workflow**: *Generate BK* now also replaces *Generate BK Regionwise*. Regions are an option, see [Processing by region](workflows.md#processing-by-region).
+- **Parallel processing** of several regions and **resuming** of interrupted runs, see [Usage](anwendung.md#resuming-interrupted-runs).
+- **Local densities** are calculated by default.
+- **Mixture degree optional**: *Generate BK* also runs through without an MG raster, see [Workflows](workflows.md#without-mixture-degree-mg).
+- **Embedded styles**: the stand map is shown in the TBk style even without the QGIS project.
+- **New tools**: Dauerwald phase and hdom for existing stands, see [Tools](tools.md#e-postprocessing-attributes).
+- **TBk version** shown in the toolbox, in the log and in the metadata of the stand map.
+
+!!! warning "When upgrading from an earlier version"
+    - Change your own scripts and models from `TBk:Generate BK Regionwise` to `TBk:Generate BK` (region field: parameter `fieldname_region`).
+    - The attribute holding the region name is now called `div_id` (previously `ID_meta`).
+    - If you don't need local densities, you now have to untick **"Calculate local densities"** yourself.
 
 ## Structure of this documentation
 

@@ -34,11 +34,30 @@ Der Hauptworkflow ([Generate BK](workflows.md)) legt standardmässig einen Zeits
 {Ausgabeordner}/{YYYYMMDD-HHMM}/
 ├── TBk_Bestandeskarte.gpkg      Ergebnis: die Bestandeskarte
 ├── TBk_Project.qgz              QGIS-Projekt zur Visualisierung
-├── bk_process/                  Zwischenergebnisse
-└── dg_layers/                   Deckungsgrad-Rasterebenen
+├── bk_process/                  Zwischenergebnisse und Log (tbk_processing.log)
+├── dg_layers/                   Deckungsgrad-Rasterebenen
+└── local_densities/             Zonen lokaler Dichte (falls aktiviert)
 ```
 
 Das Anlegen des Zeitstempel-Unterordners lässt sich über den erweiterten Parameter **„Create subfolder with timestamp“** deaktivieren.
+
+Bei [regionsweiser Verarbeitung](workflows.md#regionsweise-verarbeitung) enthält `bk_process/regions/` zusätzlich einen Ordner pro Region.
+
+## Abgebrochene Läufe fortsetzen
+
+Ein abgebrochener oder fehlgeschlagener Lauf von *Generate BK* lässt sich fortsetzen, bereits fertige Schritte werden dabei übersprungen:
+
+1. Als Ausgabeordner den **Ergebnisordner des abgebrochenen Laufs** wählen (also den Zeitstempel-Ordner selbst)
+2. **„Create subfolder with timestamp“** deaktivieren
+3. Mit sonst gleichen Eingaben und Parametern erneut ausführen
+
+## Darstellung der Ergebnisse
+
+`TBk_Project.qgz` zeigt alle Ergebnisse fertig dargestellt. Die TBk-Stile sind zudem in den GeoPackages eingebettet: Wird `TBk_Bestandeskarte.gpkg` einzeln in QGIS geladen, erscheint sie direkt nach Oberhöhe (hdom) eingefärbt und mit TBk-Beschriftung. Weitere Stile (Nadelholzanteil, Bestandesgrenzen, Dauerwaldcode) lassen sich in den Layereigenschaften unter **Stil → Stil laden → Aus Datenbank** wählen.
+
+## Version und Log
+
+Jeder Lauf gibt die TBk-Version im Verarbeitungsprotokoll aus. `bk_process/tbk_processing.log` beginnt mit den Versionen (TBk, QGIS, GDAL usw.) und den verwendeten Parametern. Version und Parameter stehen auch in den Metadaten von `TBk_Bestandeskarte.gpkg`. Bei Fehlermeldungen bitte diese Log-Datei mitschicken.
 
 ## Aufräumen temporärer Daten
 

@@ -4,7 +4,7 @@
 
 | Dataset | Type | Requirement |
 | --- | --- | --- |
-| **Project perimeter** ("forest mask") | Vector (polygon) | Covers the entire forest area to be processed. Must be **free of geometry/topology errors** (no duplicate nodes, overlaps, gaps) — otherwise the algorithm aborts. Particularly error-prone with multipolygons made up of many small parts (e.g. when forest roads are cut out of the perimeter). |
+| **Project perimeter** ("forest mask") | Vector (polygon) | Covers the entire forest area to be processed. Must be **free of geometry/topology errors** (no duplicate nodes, overlaps, gaps) — otherwise the algorithm aborts. Particularly error-prone with multipolygons made up of many small parts (e.g. when forest roads are cut out of the perimeter). For [processing by region](workflows.md#processing-by-region), additionally an attribute field with the region. |
 | **Vegetation height model (VHM)** | Raster | Resolution ≤ 1.5 m, covers the entire perimeter. Source e.g. LiDAR or stereo aerial image correlation. Scaled by the preprocessing tool to the resolutions 10×10m (stand formation) and 1.5×1.5m (crown coverage determination) and aligned together with the mixture-degree raster. |
 | **Mixture degree (MG)** | Raster (optional) | Values 0–100, describing the coniferous proportion in % per pixel. Aligned by the preprocessing tool together with the 10×10m VHM raster. Raw data often comes in a different scale/direction — see [Caution: scaling of the mixture degree](workflows.md#phase-1-preprocessing) in preprocessing. |
 
@@ -32,6 +32,12 @@ The [preprocessing tool](workflows.md#phase-1-preprocessing) turns the raw data 
 | --- | --- |
 | `TBk_Bestandeskarte.gpkg` | Main result: the stand map with attributes for dominant height (hdom), maximum height (hmax), crown coverage, mixture ratio and basic structure |
 | `TBk_Project.qgz` | QGIS project for visualization, incl. 4 predefined print layouts (A1/A3, portrait/landscape) |
+| `dg_layers/` | Crown coverage rasters per layer |
+| `local_densities/TBk_local_densities.gpkg` | Zones of different local density (if enabled) |
+| `local_densities/TBk_Bestandeskarte_local_densities.gpkg` | Stand map, extended with metrics on the density zones (if enabled) |
+| `bk_process/` | Intermediate results, log (`tbk_processing.log`) and parameters used (`workflow_input_config.txt`) |
+
+When processing by region, the stand map additionally contains the attribute `div_id` with the region name (before version 0.5.0: `ID_meta`).
 
 Details on the content meaning of the attributes: see [content documentation ↗](https://HAFL-WWI.github.io/TBk-Docs/tbk/).
 
@@ -45,10 +51,13 @@ vhm_150cm = ""                            # VHM 150cm, for crown coverage
 coniferous_raster = ""                    # Mixture-degree raster for stand mean
 coniferous_raster_for_classification = "" # Mixture-degree raster for classification
 perimeter = ""                            # Perimeter for clipping
+fieldname_region = ""                     # Region field in the perimeter (empty: whole perimeter at once)
+n_workers = 1                             # Number of regions processed in parallel
+calc_local_density = true                 # Calculate local densities
 output_root = ""                          # Output folder
 del_tmp = true                            # Delete temporary files/fields
 ```
 
-For reproducibility, the [workflows](workflows.md) themselves generate a ready-to-use config file containing the parameters actually used in that run. For technical reasons, the mandatory parameters still have to be filled in the UI dialog (with arbitrary values) — they are then overridden by the values from the config file, if one is passed.
+For reproducibility, the [workflows](workflows.md) themselves generate a ready-to-use config file (`bk_process/workflow_input_config.txt`, rename to `.toml` to use it) containing the parameters actually used in that run. For technical reasons, the mandatory parameters still have to be filled in the UI dialog (with arbitrary values) — they are then overridden by the values from the config file, if one is passed.
 
 Useful for making runs reproducible or for automating processing outside the QGIS UI.

@@ -34,11 +34,30 @@ Il workflow principale ([Generate BK](workflows.md)) crea per default una sottoc
 {cartella di output}/{YYYYMMDD-HHMM}/
 ├── TBk_Bestandeskarte.gpkg      Risultato: la carta dei popolamenti
 ├── TBk_Project.qgz              Progetto QGIS per la visualizzazione
-├── bk_process/                  Risultati intermedi
-└── dg_layers/                   Layer raster del grado di copertura
+├── bk_process/                  Risultati intermedi e log (tbk_processing.log)
+├── dg_layers/                   Layer raster del grado di copertura
+└── local_densities/             Zone di densità locale (se attivato)
 ```
 
 La creazione della sottocartella con timestamp può essere disattivata tramite il parametro avanzato **"Create subfolder with timestamp"**.
+
+Con l'[elaborazione per regioni](workflows.md#elaborazione-per-regioni), `bk_process/regions/` contiene inoltre una cartella per regione.
+
+## Riprendere un'esecuzione interrotta
+
+Un'esecuzione di *Generate BK* annullata o fallita può essere ripresa; i passaggi già completati vengono saltati:
+
+1. Come cartella di output scegliere la **cartella dei risultati dell'esecuzione interrotta** (cioè la cartella con timestamp stessa)
+2. Disattivare **"Create subfolder with timestamp"**
+3. Eseguire di nuovo con input e parametri per il resto identici
+
+## Visualizzazione dei risultati
+
+`TBk_Project.qgz` mostra tutti i risultati già rappresentati. Gli stili TBk sono inoltre incorporati nei GeoPackage: se `TBk_Bestandeskarte.gpkg` viene caricato da solo in QGIS, appare subito colorato in base all'altezza dominante (hdom) e con le etichette TBk. Altri stili (proporzione di conifere, confini dei popolamenti, codice del bosco permanente) si possono scegliere nelle proprietà del layer in **Stile → Carica stile → Dal database**.
+
+## Versione e log
+
+Ogni esecuzione indica la versione di TBk nel log di elaborazione. `bk_process/tbk_processing.log` inizia con le versioni (TBk, QGIS, GDAL ecc.) e i parametri utilizzati. Versione e parametri si trovano anche nei metadati di `TBk_Bestandeskarte.gpkg`. Si prega di allegare questo file di log quando si segnala un errore.
 
 ## Pulizia dei dati temporanei
 
